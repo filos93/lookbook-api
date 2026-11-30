@@ -150,8 +150,30 @@ describe('Integration Tests - Swap Orders & Products (Live MySQL)', function () 
   });
 
   // =========================================================================
-  // 3. LA MODIFICA CHE NON MODIFICA (Rifiuto 400 su status in PUT product & payload incompleto su PUT swap)
+  // 3. IMMUTABILITÀ DELLO STATUS (Rifiuto 400 su POST e PUT product)
   // =========================================================================
+  it('POST /api/products - Rifiuta con 400 la forzatura manuale dello status in creazione', async () => {
+    const [beforeRows] = await pool.execute('SELECT COUNT(*) AS count FROM products');
+    const initialCount = beforeRows[0].count;
+
+    const res = await request(app)
+      .post('/api/products')
+      .send({
+        user_id: user1Id,
+        name: 'Giacca Bloccata Test',
+        price: 45.00,
+        status: 'swapped' // Deve causare 400 Bad Request
+      });
+
+    expect(res.statusCode).to.equal(400);
+    expect(res.body).to.have.property('error');
+    expect(res.body.error).to.include('status');
+
+    // Verifica sul DB reale che nessun prodotto sia stato creato
+    const [afterRows] = await pool.execute('SELECT COUNT(*) AS count FROM products');
+    expect(afterRows[0].count).to.equal(initialCount);
+  });
+
   it('PUT /api/products/:id - Rifiuta con 400 la forzatura manuale dello status nel payload', async () => {
     const res = await request(app)
       .put(`/api/products/${product1Id}`)
@@ -171,6 +193,9 @@ describe('Integration Tests - Swap Orders & Products (Live MySQL)', function () 
     expect(rows[0].status).to.equal('available');
   });
 
+  // =========================================================================
+  // 4. INTEGRITÀ AGGIORNAMENTO SWAP (Rifiuto 400 su payload incompleto)
+  // =========================================================================
   it('PUT /api/swaps/:id - Rifiuta payload incompleti senza alterare lo swap esistente sul DB', async () => {
     // Crea uno swap valido
     const createRes = await request(app)

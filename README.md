@@ -86,7 +86,7 @@ lookbook-api/
 │   ├── products.js
 │   └── swap_orders.js
 ├── tests/
-│   └── swap_orders.tests.js
+│   └── swap_orders.test.js
 ├── .env.example
 ├── .gitignore
 ├── package.json
@@ -103,7 +103,7 @@ lookbook-api/
 | `routes/users.js` | User CRUD operations |
 | `routes/products.js` | Product CRUD operations and status validation |
 | `routes/swap_orders.js` | Transactional swap management |
-| `tests/swap_orders.tests.js` | Integration tests for locking, validation, and transactions |
+| `tests/swap_orders.test.js` | Integration tests for locking, validation, and transactions |
 | `server.js` | Express application entry point |
 
 ---
