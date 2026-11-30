@@ -48,22 +48,11 @@ function validateAndSanitizeProduct(data, isUpdate = false) {
         errors.push('Il campo user_id è obbligatorio.');
     }
 
-    // 4. STATUS ('available' o 'swapped') - Consentito solo in creazione; rifiutato con 400 in modifica (PUT)
-    if (isUpdate) {
-        if (data.status !== undefined) {
-            errors.push("Il campo 'status' non è modificabile manualmente; viene gestito automaticamente dagli ordini di scambio.");
-        }
-    } else {
-        if (data.status !== undefined) {
-            const validStatuses = ['available', 'swapped'];
-            if (!validStatuses.includes(data.status)) {
-                errors.push('Lo status deve essere "available" o "swapped".');
-            } else {
-                cleanData.status = data.status;
-            }
-        } else {
-            cleanData.status = 'available'; // Default per i nuovi prodotti
-        }
+    // 4. STATUS ('available' o 'swapped') - Dato derivato: rifiutato con 400 sia in creazione (POST) che in modifica (PUT)
+    if (data.status !== undefined) {
+        errors.push("Il campo 'status' non è impostabile né modificabile manualmente; viene gestito automaticamente dagli ordini di scambio.");
+    } else if (!isUpdate) {
+        cleanData.status = 'available'; // Ogni nuovo prodotto nasce sempre 'available'
     }
 
     // 5. ARRAY FOTO
@@ -129,7 +118,7 @@ router.get('/', async (req, res, next) => {
     }
 });
 
-// POST /api/products - Creazione prodotto
+// POST /api/products - Creazione prodotto (nasce sempre 'available'; rifiuta con 400 eventuale status nel payload)
 router.post('/', async (req, res, next) => {
     const { isValid, errors, cleanData } = validateAndSanitizeProduct(req.body, false);
     if (!isValid) {

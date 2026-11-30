@@ -239,8 +239,8 @@ Base route:
 | Method | Endpoint | Description |
 |----------|----------|----------|
 | GET | `/api/products` | Retrieve products with owners and photos |
-| POST | `/api/products` | Create a new product |
-| PUT | `/api/products/:id` | Update product details (rejects manual status edits with 400 Bad Request) |
+| POST | `/api/products` | Create a new product (defaults to `available`; rejects manual `status` with `400 Bad Request`) |
+| PUT | `/api/products/:id` | Update product details (rejects manual `status` edits with `400 Bad Request`) |
 | DELETE | `/api/products/:id` | Delete an available product |
 
 ---
@@ -275,20 +275,21 @@ Content-Type: application/json
 
 ```json
 {
-  "user1_id": 1,
-  "user2_id": 2,
-  "product1_id": 3,
-  "product2_id": 7
+  "user_ids": [1, 2],
+  "product_ids": [3, 7]
 }
+
 ```
 
 ### Response
 
 ```json
 {
-  "message": "Swap created successfully",
-  "swapId": 15
+  "id": 15,
+  "user_ids": [1, 2],
+  "product_ids": [3, 7]
 }
+
 ```
 
 ---
